@@ -1,80 +1,134 @@
-# Explicação da Função `eh_primo`
+# Explicação da Função `is_prime`
 
 ## Visão Geral
 
-Este código implementa uma função para verificar se um número é primo em Python.
+Este código implementa um módulo para verificação de números primos em Python, seguindo os princípios de **Clean Code**.
 
 ## Código Fonte
 
 ```python
-def eh_primo(n):
-    """Verifica se um número é primo."""
-    if n < 2:
+"""
+Módulo para verificação de números primos.
+
+Fornece funções utilitárias para determinar se um número é primo.
+"""
+
+
+def is_prime(number: int) -> bool:
+    """
+    Verifica se um número é primo.
+
+    Args:
+        number: Número inteiro a ser verificado.
+
+    Returns:
+        True se o número for primo, False caso contrário.
+
+    Raises:
+        ValueError: Se o número for negativo.
+    """
+    if number < 0:
+        raise ValueError("Número negativo não pode ser verificado")
+    if number < 2:
         return False
-    for i in range(2, int(n ** 0.5) + 1):
-        if n % i == 0:
+
+    return _has_no_divisors(number)
+
+
+def _has_no_divisors(number: int) -> bool:
+    """
+    Verifica se um número não possui divisores além de 1 e ele mesmo.
+
+    Args:
+        number: Número a ser verificado.
+
+    Returns:
+        True se não possui divisores, False caso contrário.
+    """
+    sqrt_limit = int(number ** 0.5)
+
+    for divisor in range(2, sqrt_limit + 1):
+        if number % divisor == 0:
             return False
+
     return True
+
+
+def get_primes_in_range(start: int, end: int) -> list[int]:
+    """
+    Retorna uma lista de números primos em um intervalo.
+
+    Args:
+        start: Início do intervalo (inclusivo).
+        end: Fim do intervalo (inclusivo).
+
+    Returns:
+        Lista de números primos no intervalo especificado.
+    """
+    return [n for n in range(start, end + 1) if is_prime(n)]
 ```
 
-## Explicação Linha por Linha
+## Princípios de Clean Code Aplicados
 
-### Definição da Função
+### 1. Nomes Significativos
+
+| Antes | Depois | Justificativa |
+|-------|--------|---------------|
+| `eh_primo(n)` | `is_prime(number)` | Nomes em inglês seguem convenção Python |
+| `n` | `number` | Parâmetros com nomes descritivos |
+| `i` | `divisor` | Variável com propósito claro |
+
+### 2. Docstrings Completas
+
+- Tipo de argumento especificado
+- Valor de retorno documentado
+- Exceções levantadas descritas
+- Formato Google Style
+
+### 3. Funções Pequenas e Focadas
+
+- `is_prime()`: Função principal pública
+- `_has_no_divisors()`: Função auxiliar privada (prefixo `_`)
+- `get_primes_in_range()`: Função adicional utilitária
+
+### 4. Type Hints
+
 ```python
-def eh_primo(n):
+def is_prime(number: int) -> bool:
+def get_primes_in_range(start: int, end: int) -> list[int]:
 ```
-- Define uma função chamada `eh_primo` que recebe um parâmetro `n`
-- O nome em português facilita a compreensão para falantes de português
 
-### Docstring
-```python
-    """Verifica se um número é primo."""
-```
-- Documentação que descreve o propósito da função
-- Aparece quando alguém usa `help(eh_primo)` ou em ferramentas de IDE
+### 5. Tratamento de Erros
 
-### Primeira Condição
 ```python
-    if n < 2:
-        return False
+if number < 0:
+    raise ValueError("Número negativo não pode ser verificado")
 ```
-- Números menores que 2 não são primos
-- 1 não é considerado número primo por definição matemática
 
-### Loop de Verificação
-```python
-    for i in range(2, int(n ** 0.5) + 1):
-```
-- `range(2, int(n ** 0.5) + 1)` gera números de 2 até a raiz quadrada de `n`
-- **Otimização**: Não precisamos verificar além da raiz quadrada
-- Se um número tem um divisor maior que sua raiz quadrada, também terá um menor
+## Estrutura do Módulo
 
-### Verificação de Divisibilidade
-```python
-        if n % i == 0:
-            return False
 ```
-- `n % i` retorna o resto da divisão de `n` por `i`
-- Se o resto for 0, `i` é um divisor de `n`
-- Encontrou um divisor → número não é primo → retorna `False`
-
-### Retorno Final
-```python
-    return True
+num_primos.py
+├── is_prime()           # Função principal pública
+├── _has_no_divisors()   # Função auxiliar privada
+└── get_primes_in_range() # Função utilitária bônus
 ```
-- Se o loop terminar sem encontrar divisores, o número é primo
-- Retorna `True`
 
 ## Complexidade
 
-- **Tempo**: O(√n) — gracias à otimização da raiz quadrada
-- **Espaço**: O(1) — usa apenas memória constante
+- **Tempo**: O(√n) — otimização com raiz quadrada
+- **Espaço**: O(1) — memória constante
 
 ## Exemplos de Uso
 
 ```python
-print(eh_primo(7))   # True
-print(eh_primo(10))  # False
-print(eh_primo(2))   # True
-print(eh_primo(1))   # False
+from num_primos import is_prime, get_primes_in_range
+
+# Verificar um número
+print(is_prime(7))    # True
+print(is_prime(10))   # False
+
+# Obter primos em um intervalo
+print(get_primes_in_range(1, 20))
+# [2, 3, 5, 7, 11, 13, 17, 19]
 ```
